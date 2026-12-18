@@ -3,144 +3,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ЛР2 PowerZone — Flexbox и Grid</title>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&amp;display=swap" rel="stylesheet">
+  <title>Фитнес-центр PowerZone</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/normalize.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-  <!-- ВСЯ СТРАНИЦА — GRID: шапка / боковая панель + контент / подвал -->
-  <div class="page">
+  <!-- Шапка: FLEX -->
+  <header>
+    <a href="index.html" class="logo">PowerZone</a>
+    <nav>
+      <a href="index.html">Главная</a>
+      <a href="#prices">Цены</a>
+      <a href="#schedule">Расписание</a>
+      <a href="form.html">Запись</a>
+    </nav>
+  </header>
 
-    <!-- Шапка: FLEX — логотип слева, меню справа -->
-    <header class="header">
-      <a href="index.html" class="logo">Power<b>Zone</b></a>
-      <nav class="menu">
-        <a href="index.html">Главная</a>
-        <a href="#prices">Цены</a>
-        <a href="#schedule">Расписание</a>
-        <a href="#zones">Зоны</a>
-        <a href="form.html" class="menu__btn">Запись</a>
-      </nav>
-    </header>
+  <!-- Боковая панель -->
+  <aside>
+    <h2>Направления</h2>
+    <ul>
+      <li>Тренажёрный зал</li>
+      <li>Бассейн</li>
+      <li>Йога</li>
+    </ul>
+  </aside>
 
-    <!-- Боковая панель: FLEX в колонку -->
-    <aside class="sidebar">
-      <h2>Направления</h2>
-      <ul class="sidebar__list">
-        <li>Тренажёрный зал</li>
-        <li>Бассейн</li>
-        <li>Йога</li>
-        <li>Бокс</li>
-      </ul>
-      <p class="sidebar__bottom">Работаем 24/7</p>
-    </aside>
+  <main>
+    <div class="banner">
+      <img src="images/gym.jpg" alt="Тренажёрный зал">
+      <p class="banner-text">Работаем 24/7</p>
+    </div>
 
-    <main class="main">
+    <h1>Фитнес-центр PowerZone</h1>
 
-      <!-- Баннер из ЛР1 (position: relative / absolute) -->
-      <div class="banner">
-        <img src="images/gym.jpg" alt="Тренажёрный зал">
-        <p class="banner-text">Работаем 24/7</p>
+    <!-- Цены: FLEX -->
+    <h2 id="prices">Цены</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Разовое</h3>
+        <p>600 ₽</p>
       </div>
+      <div class="card hit">
+        <h3>Безлимит</h3>
+        <p>4200 ₽ в месяц</p>
+        <p>Зал, бассейн и йога</p>
+      </div>
+      <div class="card short">
+        <h3>Утренний</h3>
+        <p>2500 ₽</p>
+      </div>
+    </div>
 
-      <h1>Фитнес-центр PowerZone</h1>
-      <p class="lead">Тренажёрный зал, бассейн, йога и бокс в одном клубе.</p>
+    <!-- Расписание: GRID -->
+    <h2 id="schedule">Расписание</h2>
+    <div class="schedule">
+      <div></div>
+      <div class="day">Пн</div>
+      <div class="day">Ср</div>
+      <div class="day">Пт</div>
 
-      <!-- 1. FLEXBOX: карточки абонементов -->
-      <section id="prices" class="block">
-        <h2>Цены</h2>
-        <div class="plans">
-          <article class="plan">
-            <h3>Утренний</h3>
-            <p class="plan__price">2 500 ₽</p>
-            <p>Зал с 7:00 до 12:00</p>
-          </article>
-          <article class="plan plan--hit">
-            <h3>Безлимит</h3>
-            <p class="plan__price">4 200 ₽</p>
-            <p>Круглосуточно, бассейн и все групповые занятия</p>
-          </article>
-          <article class="plan plan--short">
-            <h3>Разовое</h3>
-            <p class="plan__price">600 ₽</p>
-          </article>
-          <article class="plan">
-            <h3>Годовой</h3>
-            <p class="plan__price">36 000 ₽</p>
-            <p>Всё из «Безлимита» + 2 персональные тренировки</p>
-          </article>
-        </div>
+      <div class="time">08:00</div>
+      <div class="lesson wide">Йога (Пн и Ср)</div>
+      <div class="lesson tall">Бассейн</div>
 
-        <!-- FLEX: карточка тренера -->
-        <div class="coach">
-          <div class="coach__photo">АС</div>
-          <div class="coach__info">
-            <h3>Анна Смирнова</h3>
-            <p>Мастер спорта по плаванию, стаж 8 лет. Ведёт аквааэробику и персональные тренировки.</p>
-          </div>
-          <a href="form.html" class="button">Записаться</a>
-        </div>
-      </section>
+      <div class="time">18:00</div>
+      <div class="lesson">Зал</div>
+      <div class="lesson">Бокс</div>
+    </div>
 
-      <!-- 2. GRID: расписание -->
-      <section id="schedule" class="block">
-        <h2>Расписание на неделю</h2>
-        <div class="week">
-          <div class="week__head"></div>
-          <div class="week__head">Пн</div>
-          <div class="week__head">Вт</div>
-          <div class="week__head">Ср</div>
-          <div class="week__head">Чт</div>
-          <div class="week__head">Пт</div>
+    <a href="form.html" class="button">Записаться</a>
+  </main>
 
-          <div class="week__time">08:00</div>
-          <div class="event yoga wide">Йога-марафон (Пн–Вт)</div>
-          <div class="event pool tall">Бассейн 08:00–12:00</div>
-          <div class="event yoga">Пилатес</div>
-          <div class="event gym">Кроссфит</div>
-
-          <div class="week__time">12:00</div>
-          <div class="event gym">Зал</div>
-          <div class="event box center">Бокс</div>
-          <div class="event gym">Зал</div>
-          <div class="event yoga">Стретчинг</div>
-
-          <div class="week__time">18:00</div>
-          <div class="event box">Бокс</div>
-          <div class="event gym">Кроссфит</div>
-          <div class="event pool">Аквааэробика</div>
-          <div class="event box">Бокс</div>
-          <div class="event yoga">Зумба</div>
-        </div>
-      </section>
-
-      <!-- 3. GRID: галерея зон -->
-      <section id="zones" class="block">
-        <h2>Зоны клуба</h2>
-        <div class="gallery">
-          <figure class="zone big">Тренажёрный зал</figure>
-          <figure class="zone wide">Бассейн</figure>
-          <figure class="zone">Йога</figure>
-          <figure class="zone">Бокс</figure>
-          <figure class="zone">Сауна</figure>
-          <figure class="zone">Кафе</figure>
-          <figure class="zone">Детская</figure>
-          <figure class="zone">Раздевалки</figure>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- Подвал: FLEX с переносом -->
-    <footer class="footer">
-      <p>© 2026 Фитнес-центр «PowerZone»</p>
-      <p>Телефон: +7 (495) 123-45-67</p>
-      <p>г. Москва, ул. Спортивная, 1</p>
-    </footer>
-
-  </div>
+  <footer>
+    <p>Телефон: +7 (495) 123-45-67</p>
+    <p>г. Москва, ул. Спортивная, 1</p>
+  </footer>
 
 </body>
 </html>
