@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Запись — PowerZone</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/normalize.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header>
+    <a href="index.html">Главная</a>
+    <a href="index.html#prices">Цены</a>
+    <a href="form.html">Запись</a>
+  </header>
+
+  <main>
+    <h1>Запись на тренировку</h1>
+
+    <form action="#" method="post">
+      <fieldset>
+        <legend>Ваши данные</legend>
+
+        <label for="name">Имя</label>
+        <input type="text" id="name" name="name" placeholder="Иван" required>
+
+        <label for="phone">Телефон</label>
+        <input type="tel" id="phone" name="phone" placeholder="+7 999 123-45-67" required>
+
+        <label for="date">Дата</label>
+        <input type="date" id="date" name="date">
+      </fieldset>
+
+      <button type="submit" class="button">Записаться</button>
+    </form>
+  </main>
+
+  <footer>
+    <p>Телефон: +7 (495) 123-45-67</p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,776 @@
+/* =====================================================================
+   Лабораторная работа: CSS-анимация
+   Исходный сюжет: «Перекрёсток» (папка «ответы», road.html / road.css)
+
+   Что изменено по сравнению с исходником:
+   1. Машина больше не подпрыгивает на месте — она въезжает в кадр,
+      тормозит у перехода на красный, ждёт и уезжает на зелёный.
+      Колёса крутятся только пока машина едет.
+   2. Все движения синхронизированы со светофором (общий цикл 8 секунд).
+   3. Полицейский не крутит жезл по кругу, а держит руку вверх (стоп)
+      на красный и машет «проезжайте» на зелёный.
+   4. Разметка больше не «бежит» — теперь едет сама машина.
+
+   Новые объекты:
+   - автобус навстречу по дальней полосе (тоже стоит на красный);
+   - пешеходный переход и пешеход, который идёт по нему на красный;
+   - стоп-сигнал, фара и клубы выхлопа при старте машины;
+   - солнце, идущее по дуге, и меняющийся цвет неба (рассвет → день → закат);
+   - птица с волнистой траекторией (сложение двух анимаций) и машущими крыльями;
+   - третье облако, плывущее в обратную сторону;
+   - окна в домах и мигающий огонёк на антенне.
+
+   Метки в комментариях: [НОВОЕ] — добавлено, [ИЗМЕНЕНО] — переделано.
+
+   Цикл светофора (8 с):
+     0%  – 37.5%  красный   (0–3 с)
+     37.5% – 50%  жёлтый    (3–4 с)
+     50% – 87.5%  зелёный   (4–7 с)
+     87.5% – 100% жёлтый    (7–8 с)
+   ===================================================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* [ИЗМЕНЕНО] небо меняет цвет вместе с движением солнца */
+body {
+  overflow: hidden;
+  background: #87ceeb;
+  height: 100vh;
+  width: 100vw;
+  position: relative;
+  animation: daySky 30s linear infinite;
+}
+
+@keyframes daySky {
+  0%   { background-color: #ffb38a; } /* рассвет */
+  15%  { background-color: #87ceeb; } /* день */
+  85%  { background-color: #87ceeb; }
+  100% { background-color: #ff9a76; } /* закат */
+}
+
+/* =====================================================================
+   [НОВОЕ] СОЛНЦЕ: движется по дуге
+   Приём: «орбита» — невидимая точка у горизонта, которая вращается
+   (rotate) вокруг себя. Солнце закреплено на её конце, поэтому
+   описывает дугу. Отдельно солнце пульсирует (scale + box-shadow).
+   ===================================================================== */
+.sun-orbit {
+  position: absolute;
+  left: 50%;
+  top: 65vh;
+  width: 0;
+  height: 0;
+  animation: sunPath 30s linear infinite;
+}
+
+.sun {
+  position: absolute;
+  top: -55vh;           /* радиус дуги */
+  left: -40px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff7a8, #ffd23f 55%, #ff9f1c);
+  animation: sunGlow 3s ease-in-out infinite;
+}
+
+@keyframes sunPath {
+  from { transform: rotate(-75deg); }
+  to   { transform: rotate(75deg); }
+}
+
+@keyframes sunGlow {
+  0%, 100% { transform: scale(1);    box-shadow: 0 0 25px 8px rgba(255, 210, 63, 0.6); }
+  50%      { transform: scale(1.08); box-shadow: 0 0 45px 18px rgba(255, 210, 63, 0.8); }
+}
+
+/* =====================================================================
+   ОБЛАКА (из исходника) + [НОВОЕ] облако в обратную сторону
+   ===================================================================== */
+.cloud {
+  position: absolute;
+  z-index: 1;
+  background: white;
+  border-radius: 50px;
+  opacity: 0.9;
+}
+
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+}
+
+.cloud-1 {
+  width: 120px;
+  height: 40px;
+  top: 80px;
+  animation: moveCloud 20s linear infinite;
+}
+
+.cloud-1::before { width: 50px; height: 50px; top: -25px; left: 20px; }
+.cloud-1::after  { width: 70px; height: 60px; top: -30px; left: 50px; }
+
+.cloud-2 {
+  width: 160px;
+  height: 50px;
+  top: 150px;
+  animation: moveCloud 30s linear infinite;
+  animation-delay: -10s;
+}
+
+.cloud-2::before { width: 60px; height: 60px; top: -30px; left: 30px; }
+.cloud-2::after  { width: 80px; height: 70px; top: -35px; left: 70px; }
+
+/* [НОВОЕ] маленькое облако плывёт справа налево и «дышит» */
+.cloud-3 {
+  width: 90px;
+  height: 30px;
+  top: 40px;
+  opacity: 0.75;
+  animation:
+    moveCloudBack 25s linear infinite,
+    cloudBreath 4s ease-in-out infinite alternate;
+}
+
+.cloud-3::before { width: 40px; height: 40px; top: -20px; left: 12px; }
+.cloud-3::after  { width: 50px; height: 45px; top: -22px; left: 36px; }
+
+@keyframes moveCloud {
+  from { left: -200px; }
+  to   { left: 110vw; }
+}
+
+@keyframes moveCloudBack {
+  from { left: 110vw; }
+  to   { left: -200px; }
+}
+
+@keyframes cloudBreath {
+  from { transform: scale(1); }
+  to   { transform: scale(1.15); }
+}
+
+/* =====================================================================
+   [НОВОЕ] ПТИЦА: волнистая траектория
+   Приём: две анимации складываются — внешний блок летит по горизонтали
+   (left), внутренний качается вверх-вниз (translateY). Вместе получается
+   синусоида. Крылья машут через scaleY.
+   ===================================================================== */
+.bird {
+  position: absolute;
+  z-index: 2;
+  top: 110px;
+  left: -80px;
+  animation: birdAcross 16s linear infinite;
+  animation-delay: -4s;
+}
+
+.bird-body {
+  position: relative;
+  width: 26px;
+  height: 10px;
+  background: #2d2d3a;
+  border-radius: 50%;
+  animation: birdWave 2s ease-in-out infinite alternate;
+}
+
+.wing {
+  position: absolute;
+  top: -12px;
+  width: 22px;
+  height: 14px;
+  border-top: 4px solid #2d2d3a;
+  border-radius: 50% 50% 0 0;
+  transform-origin: bottom center;
+  animation: flap 0.35s ease-in-out infinite alternate;
+}
+
+.wing-left  { left: -14px; }
+.wing-right { left: 16px; }
+
+@keyframes birdAcross {
+  from { left: -80px; }
+  to   { left: 110vw; }
+}
+
+@keyframes birdWave {
+  from { transform: translateY(-35px) rotate(-6deg); }
+  to   { transform: translateY(35px) rotate(6deg); }
+}
+
+@keyframes flap {
+  from { transform: scaleY(1); }
+  to   { transform: scaleY(-0.6); }
+}
+
+/* =====================================================================
+   ГОРОД (из исходника) + [НОВОЕ] окна и огонёк на антенне
+   ===================================================================== */
+.city {
+  position: absolute;
+  z-index: 1;
+  bottom: 200px;
+  width: 100%;
+  height: 200px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+}
+
+.building {
+  position: relative;
+  border-radius: 5px 5px 0 0;
+  background-color: var(--bc);
+  /* [НОВОЕ] сетка окон: верхний слой — горизонтальные простенки цвета дома,
+     нижний — вертикальные полосы светящихся окон */
+  background-image:
+    repeating-linear-gradient(180deg, var(--bc) 0 12px, transparent 12px 28px),
+    repeating-linear-gradient(90deg, var(--bc) 0 10px, rgba(255, 236, 150, 0.85) 10px 22px, var(--bc) 22px 28px);
+}
+
+.building-1 { width: 80px;  height: 150px; --bc: #666; }
+.building-2 { width: 100px; height: 200px; --bc: #444; }
+.building-3 { width: 70px;  height: 120px; --bc: #777; }
+.building-4 { width: 120px; height: 180px; --bc: #555; }
+.building-5 { width: 90px;  height: 140px; --bc: #666; }
+
+/* [НОВОЕ] антенна с мигающим огнём */
+.building-2::before {
+  content: "";
+  position: absolute;
+  top: -40px;
+  left: 48px;
+  width: 4px;
+  height: 40px;
+  background: #444;
+}
+
+.building-2::after {
+  content: "";
+  position: absolute;
+  top: -48px;
+  left: 44px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e74c3c;
+  animation: antennaBlink 1.2s steps(1) infinite;
+}
+
+@keyframes antennaBlink {
+  0%  { opacity: 1; box-shadow: 0 0 12px #e74c3c; }
+  50% { opacity: 0.2; box-shadow: none; }
+}
+
+/* =====================================================================
+   ДОРОГА
+   [ИЗМЕНЕНО] разметка больше не бежит: раньше она создавала иллюзию
+   движения стоящей машины, теперь едет сама машина.
+   ===================================================================== */
+.road {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  width: 100%;
+  height: 200px;
+  background: #333;
+  border-top: 5px solid #555;
+}
+
+.road-line {
+  position: absolute;
+  top: 50%;
+  width: 80px;
+  height: 10px;
+  background: white;
+  border-radius: 5px;
+  transform: translateY(-50%);
+}
+
+.road-line:nth-child(1) { left: 0; }
+.road-line:nth-child(2) { left: 200px; }
+.road-line:nth-child(3) { left: 400px; }
+.road-line:nth-child(4) { left: 600px; }
+.road-line:nth-child(5) { left: 800px; }
+.road-line:nth-child(6) { left: 1000px; }
+.road-line:nth-child(7) { left: 1200px; }
+.road-line:nth-child(8) { left: 1400px; }
+.road-line:nth-child(9) { left: 1600px; }
+
+/* [НОВОЕ] пешеходный переход */
+.zebra {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  left: 55vw;
+  width: 110px;
+  height: 195px;
+  background: repeating-linear-gradient(180deg, #f2f2f2 0 18px, #333 18px 36px);
+}
+
+/* =====================================================================
+   МАШИНА
+   [ИЗМЕНЕНО] новая траектория: въезд → торможение у перехода →
+   ожидание на красный → разгон на зелёный → выезд из кадра.
+   Плавность задана для каждого участка отдельно:
+   ease-out — торможение, ease-in — разгон.
+   Покачивание кузова (carBounce) осталось из исходника и работает
+   одновременно с движением — это вторая анимация через запятую.
+   ===================================================================== */
+.car {
+  position: absolute;
+  z-index: 5;
+  bottom: 15px;
+  left: -260px;
+  width: 200px;
+  height: 80px;
+  animation:
+    carDrive 8s infinite,
+    carBounce 0.5s ease-in-out infinite;
+}
+
+.car-body {
+  position: absolute;
+  bottom: 20px;
+  width: 200px;
+  height: 50px;
+  background: #e74c3c;
+  border-radius: 10px 10px 5px 5px;
+}
+
+.car-top {
+  position: absolute;
+  bottom: 60px;
+  left: 40px;
+  width: 120px;
+  height: 40px;
+  background: #c0392b;
+  border-radius: 20px 20px 0 0;
+}
+
+.car-window {
+  position: absolute;
+  z-index: 1;
+  bottom: 65px;
+  left: 50px;
+  width: 100px;
+  height: 25px;
+  background: #87ceeb;
+  border-radius: 15px 15px 0 0;
+}
+
+.wheel {
+  position: absolute;
+  bottom: 0;
+  width: 40px;
+  height: 40px;
+  background: #222;
+  border-radius: 50%;
+  border: 4px solid #555;
+  animation: carWheels 8s infinite; /* [ИЗМЕНЕНО] крутятся только в движении */
+}
+
+.wheel::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: #888;
+  transform: translateY(-50%);
+}
+
+.wheel::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  background: #888;
+  transform: translateX(-50%);
+}
+
+.wheel-left  { left: 20px; }
+.wheel-right { right: 20px; }
+
+@keyframes carDrive {
+  0%       { left: -260px; animation-timing-function: ease-out; }
+  30%, 50% { left: calc(55vw - 220px); animation-timing-function: ease-in; }
+  85%, 100% { left: 110vw; }
+}
+
+@keyframes carWheels {
+  0%        { transform: rotate(0deg); animation-timing-function: ease-out; }
+  30%, 50%  { transform: rotate(900deg); animation-timing-function: ease-in; }
+  85%, 100% { transform: rotate(2000deg); }
+}
+
+@keyframes carBounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+
+/* [НОВОЕ] фара светит постоянно и слегка мерцает */
+.headlight {
+  position: absolute;
+  bottom: 45px;
+  right: -2px;
+  width: 12px;
+  height: 14px;
+  background: #fff6a0;
+  border-radius: 50% 0 0 50%;
+  box-shadow: 10px 0 25px 6px rgba(255, 246, 160, 0.6);
+  animation: headlightFlicker 2s ease-in-out infinite;
+}
+
+@keyframes headlightFlicker {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.75; }
+}
+
+/* [НОВОЕ] стоп-сигнал горит, пока машина тормозит и стоит */
+.brake-light {
+  position: absolute;
+  bottom: 45px;
+  left: -2px;
+  width: 10px;
+  height: 14px;
+  background: #7a1d14;
+  border-radius: 0 50% 50% 0;
+  animation: brakeLight 8s infinite;
+}
+
+@keyframes brakeLight {
+  0%, 20%   { background: #7a1d14; box-shadow: none; }
+  22%, 50%  { background: #ff2d1a; box-shadow: -6px 0 18px 4px rgba(255, 45, 26, 0.7); }
+  52%, 100% { background: #7a1d14; box-shadow: none; }
+}
+
+/* [НОВОЕ] выхлоп: три клуба дыма появляются при старте на зелёный */
+.smoke {
+  position: absolute;
+  bottom: 22px;
+  left: -14px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(200, 200, 200, 0.9);
+  opacity: 0;
+  animation: smokePuff 8s ease-out infinite;
+}
+
+.smoke-2 { animation-delay: 0.15s; }
+.smoke-3 { animation-delay: 0.3s; }
+
+@keyframes smokePuff {
+  0%, 49% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  51%     { opacity: 0.9; transform: translate(0, 0) scale(0.6); }
+  62%     { opacity: 0; transform: translate(-60px, -30px) scale(2.2); }
+  100%    { opacity: 0; transform: translate(-60px, -30px) scale(2.2); }
+}
+
+/* =====================================================================
+   [НОВОЕ] АВТОБУС: едет справа налево по дальней полосе,
+   тоже останавливается на красный (тот же цикл 8 с).
+   ===================================================================== */
+.bus {
+  position: absolute;
+  z-index: 3;
+  bottom: 105px;
+  left: 110vw;
+  width: 230px;
+  height: 90px;
+  animation: busDrive 8s infinite;
+}
+
+.bus-body {
+  position: absolute;
+  bottom: 14px;
+  width: 230px;
+  height: 70px;
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #f1c40f;
+  border-radius: 14px 14px 6px 6px;
+  border-bottom: 10px solid #d4a40b;
+}
+
+.bus-window {
+  flex: 1;
+  height: 26px;
+  background: #87ceeb;
+  border-radius: 4px;
+}
+
+.bus-wheel {
+  position: absolute;
+  bottom: 0;
+  width: 32px;
+  height: 32px;
+  background: #222;
+  border: 4px solid #666;
+  border-radius: 50%;
+  background-image: linear-gradient(90deg, transparent 12px, #999 12px 16px, transparent 16px);
+  animation: busWheels 8s infinite;
+}
+
+.bus-wheel-left  { left: 28px; }
+.bus-wheel-right { right: 28px; }
+
+@keyframes busDrive {
+  0%        { left: 110vw; animation-timing-function: ease-out; }
+  30%, 50%  { left: calc(55vw + 135px); animation-timing-function: ease-in; }
+  85%, 100% { left: -320px; }
+}
+
+@keyframes busWheels {
+  0%        { transform: rotate(0deg); animation-timing-function: ease-out; }
+  30%, 50%  { transform: rotate(-900deg); animation-timing-function: ease-in; }
+  85%, 100% { transform: rotate(-2200deg); }
+}
+
+/* =====================================================================
+   [НОВОЕ] ПЕШЕХОД: идёт по зебре, пока для машин красный.
+   Поднимаясь «вглубь» дороги, он уменьшается (scale) — эффект
+   перспективы. Ноги шагают отдельной быстрой анимацией.
+   ===================================================================== */
+.pedestrian {
+  position: absolute;
+  z-index: 6;
+  bottom: -90px;
+  left: calc(55vw + 40px);
+  width: 30px;
+  height: 70px;
+  transform-origin: bottom center;
+  animation: pedestrianCross 8s linear infinite;
+}
+
+.ped-head {
+  position: absolute;
+  top: 0;
+  left: 7px;
+  width: 16px;
+  height: 16px;
+  background: #f5d0a9;
+  border-radius: 50%;
+}
+
+.ped-body {
+  position: absolute;
+  top: 16px;
+  left: 4px;
+  width: 22px;
+  height: 30px;
+  background: #27ae60;
+  border-radius: 8px 8px 4px 4px;
+}
+
+.ped-leg {
+  position: absolute;
+  top: 44px;
+  width: 8px;
+  height: 26px;
+  background: #34495e;
+  border-radius: 4px;
+  transform-origin: top center;
+  animation: walk 0.5s ease-in-out infinite alternate;
+}
+
+.ped-leg-left  { left: 6px; }
+.ped-leg-right { left: 16px; animation-direction: alternate-reverse; }
+
+@keyframes pedestrianCross {
+  0%, 3%    { bottom: -90px; transform: scale(1); opacity: 1; }
+  32%       { bottom: 200px; left: calc(55vw + 40px); transform: scale(0.75); opacity: 1; }
+  42%       { bottom: 200px; left: calc(55vw + 100px); transform: scale(0.75); opacity: 0; }
+  100%      { bottom: 200px; left: calc(55vw + 100px); transform: scale(0.75); opacity: 0; }
+}
+
+@keyframes walk {
+  from { transform: rotate(20deg); }
+  to   { transform: rotate(-20deg); }
+}
+
+/* =====================================================================
+   СВЕТОФОР
+   [ИЗМЕНЕНО] перенесён к переходу, столб теперь стоит на тротуаре.
+   Цикл огней — из исходника.
+   ===================================================================== */
+.traffic-light {
+  position: absolute;
+  z-index: 2;
+  bottom: 270px;
+  left: calc(55vw - 80px);
+  width: 60px;
+  height: 160px;
+  background: #222;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  border: 3px solid #444;
+}
+
+.traffic-light::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: 10px;
+  height: 70px;
+  background: #444;
+}
+
+.light {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #555;
+}
+
+.light-red    { animation: redLight 8s infinite; }
+.light-yellow { animation: yellowLight 8s infinite; }
+.light-green  { animation: greenLight 8s infinite; }
+
+@keyframes redLight {
+  0%, 37.5%     { background: #e74c3c; box-shadow: 0 0 20px #e74c3c; }
+  37.6%, 100%   { background: #555; box-shadow: none; }
+}
+
+@keyframes yellowLight {
+  0%, 37.5%     { background: #555; box-shadow: none; }
+  37.6%, 50%    { background: #f39c12; box-shadow: 0 0 20px #f39c12; }
+  50.1%, 87.5%  { background: #555; box-shadow: none; }
+  87.6%, 100%   { background: #f39c12; box-shadow: 0 0 20px #f39c12; }
+}
+
+@keyframes greenLight {
+  0%, 50%       { background: #555; box-shadow: none; }
+  50.1%, 87.5%  { background: #2ecc71; box-shadow: 0 0 20px #2ecc71; }
+  87.6%, 100%   { background: #555; box-shadow: none; }
+}
+
+/* =====================================================================
+   ПОЛИЦЕЙСКИЙ
+   [ИЗМЕНЕНО] стоит у перехода. Вместо бесконечного вращения жезла
+   (rotate 0 → 270deg) — сигналы по циклу светофора:
+   красный — рука вверх (стоп), зелёный — машет «проезжайте».
+   ===================================================================== */
+.policeman {
+  position: absolute;
+  z-index: 2;
+  bottom: 200px;
+  left: calc(55vw + 150px);
+  width: 60px;
+  height: 120px;
+}
+
+.policeman-head {
+  position: absolute;
+  top: 0;
+  left: 15px;
+  width: 30px;
+  height: 30px;
+  background: #f5d0a9;
+  border-radius: 50%;
+}
+
+.policeman-hat {
+  position: absolute;
+  z-index: 1;
+  top: -10px;
+  left: 10px;
+  width: 40px;
+  height: 15px;
+  background: #2c3e50;
+  border-radius: 5px 5px 0 0;
+}
+
+.policeman-body {
+  position: absolute;
+  top: 30px;
+  left: 10px;
+  width: 40px;
+  height: 60px;
+  background: #2c3e50;
+  border-radius: 5px;
+}
+
+.policeman-legs {
+  position: absolute;
+  top: 90px;
+  left: 10px;
+  width: 40px;
+  height: 30px;
+}
+
+.policeman-legs::before,
+.policeman-legs::after {
+  content: "";
+  position: absolute;
+  width: 15px;
+  height: 30px;
+  background: #1a252f;
+}
+
+.policeman-legs::before { left: 0; }
+.policeman-legs::after  { right: 0; }
+
+.policeman-arm {
+  position: absolute;
+  top: 35px;
+  right: -10px;
+  width: 15px;
+  height: 50px;
+  background: #2c3e50;
+  border-radius: 10px;
+  transform-origin: top center;
+  animation: armSignal 8s ease-in-out infinite;
+}
+
+.baton {
+  position: absolute;
+  top: 45px;
+  left: -3px;
+  width: 8px;
+  height: 30px;
+  background: repeating-linear-gradient(45deg, #fff, #fff 5px, #000 5px, #000 10px);
+  border-radius: 3px;
+}
+
+@keyframes armSignal {
+  0%   { transform: rotate(180deg); }  /* красный: рука вверх — стоп */
+  10%  { transform: rotate(170deg); }
+  20%  { transform: rotate(185deg); }
+  30%  { transform: rotate(170deg); }
+  37%  { transform: rotate(180deg); }
+  45%  { transform: rotate(90deg); }   /* жёлтый: рука в сторону */
+  52%  { transform: rotate(40deg); }   /* зелёный: машет «проезжайте» */
+  59%  { transform: rotate(110deg); }
+  66%  { transform: rotate(40deg); }
+  73%  { transform: rotate(110deg); }
+  80%  { transform: rotate(40deg); }
+  87%  { transform: rotate(90deg); }
+  100% { transform: rotate(180deg); }
+}
+
+/* Для тех, у кого в системе отключена анимация */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
